@@ -244,28 +244,39 @@
             background-color: var(--primary);
             color: white;
             text-decoration: none;
-            padding: 8px 16px;
+            padding: 8px 14px;
             border-radius: 8px;
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
         }
         .modal {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.88);
+            background: rgba(0, 0, 0, 0.85);
             z-index: 1000;
-            justify-content: center;
             align-items: center;
-            padding: 16px;
-            cursor: zoom-out;
+            justify-content: center;
+            padding: 20px;
         }
         .modal.open { display: flex; }
-        .modal img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
-        .modal-close { position: absolute; top: 16px; right: 20px; color: white; font-size: 2rem; cursor: pointer; }
+        .modal img {
+            max-width: 95%;
+            max-height: 90vh;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 24px;
+            color: white;
+            font-size: 2.2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
     </style>
-</head>
-<body>
+</head><body>
 
 <header>
     <h1>🌲 Коллекционные хвойные растения</h1>
@@ -397,12 +408,12 @@
         },
         {
             id: 9,
-            name: "Chamaecyparis obtusa 'Filicoides'",
-            ruName: "Кипарисовик тупой Филикоидес",
+            name: "Chamaecyparis obtusa 'Filicoides Compacta'",
+            ruName: "Кипарисовик тупой Филикоидес Компакта",
             specs: "C3 / P16, 20–30 см",
             price: 1900,
             desc: "Изящный сорт с ажурными веточками изумрудного цвета, напоминающими листья папоротника.",
-            image: "https://leplants.ru/img/cache/images/1024/ck/2018/06/11/da89f44bc6ac47e0a7d40ae4d6a0189f.webp"
+            image: "https://iselinursery.com"
         }
     ];
 
@@ -460,7 +471,7 @@
             cart.splice(idx, 1);
         } else {
             const product = products.find(p => p.id === id);
-            cart.push(product);
+            if (product) cart.push(product);
         }
         renderCatalog();
         renderOrder();
@@ -483,62 +494,42 @@
             return;
         }
 
-        totalRow.style.display = 'flex';
-        totalSum.textContent = formatPrice(sum);
         list.innerHTML = '';
-
-        cart.forEach((item, index) => {
+        cart.forEach(item => {
             const li = document.createElement('li');
             li.innerHTML = `
-                <span><strong>${item.name}</strong> (${item.specs}) — <strong>${formatPrice(item.price)}</strong></span>
-                <button class="remove-btn" onclick="removeItem(${index})">Удалить</button>
+                <span><strong>№${item.id}</strong> ${item.ruName} (${item.specs}) — <strong>${formatPrice(item.price)}</strong></span>
+                <button class="remove-btn" onclick="toggleItem(${item.id})">Убрать</button>
             `;
             list.appendChild(li);
         });
-    }
 
-    function removeItem(index) {
-        cart.splice(index, 1);
-        renderCatalog();
-        renderOrder();
+        totalRow.style.display = 'flex';
+        totalSum.textContent = formatPrice(sum);
     }
 
     function clearOrder() {
-        cart = [];
-        renderCatalog();
-        renderOrder();
-    }
+        cart = [];document.getElementById('copyNotice').style.display = 'none';
+renderCatalog();
+renderOrder();
+}
+function copyOrder() {
+if (cart.length === 0) return;
+const lines = cart.map((item, i) => ${i + 1}. №${item.id} ${item.name} (${item.ruName}, ${item.specs}) — ${formatPrice(item.price)});
+const sum = cart.reduce((acc, item) => acc + item.price, 0);
+const text = Здравствуйте! Мой заказ из каталога хвойных:\n\n${lines.join('\n')}\n\nИтого: ${formatPrice(sum)};
+navigator.clipboard.writeText(text).then(() => {
+const notice = document.getElementById('copyNotice');
+notice.style.display = 'block';
+setTimeout(() => notice.style.display = 'none', 4000);
+});
+}
+function openModal(src) {
+document.getElementById('modalImg').src = src;
+document.getElementById('imgModal').classList.add('open');
+}
+function closeModal() {
+document.getElementById('imgModal').classList.remove('open');
+}
+renderCatalog();
 
-    function copyOrder() {
-        if (cart.length === 0) {
-            alert('Сначала выберите хотя бы одно растение в каталоге!');
-            return;
-        }
-        let text = "🌲 Заказ из каталога хвойных:\n\n";
-        let sum = 0;
-        cart.forEach((item, i) => {
-            text += `${i + 1}. ${item.name} (${item.specs}) — ${formatPrice(item.price)}\n`;
-            sum += item.price;
-        });
-        text += `\nИтого: ${formatPrice(sum)}`;
-
-        navigator.clipboard.writeText(text).then(() => {
-            const notice = document.getElementById('copyNotice');
-            notice.style.display = 'block';
-            setTimeout(() => { notice.style.display = 'none'; }, 4000);
-        });
-    }
-
-    function openModal(src) {
-        document.getElementById('modalImg').src = src;
-        document.getElementById('imgModal').classList.add('open');
-    }
-
-    function closeModal() {
-        document.getElementById('imgModal').classList.remove('open');
-    }
-
-    renderCatalog();
-</script>
-</body>
-</html>
